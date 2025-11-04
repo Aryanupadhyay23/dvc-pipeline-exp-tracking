@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 from sklearn.preprocessing import StandardScaler
-from sklearn import PCA
+from sklearn.decomposition import PCA
 import os
 import yaml
 
@@ -12,7 +12,7 @@ test = pd.read_csv('./data/raw/test.csv')
 with open('params.yaml', 'r') as file:
     params = yaml.safe_load(file)
 
-n_components - params['feature_engineering']['n_components']
+n_components = params['feature_engineering']['n_components']
 
 X_train = train.drop(columns=['Placed'])
 y_train = train['Placed']

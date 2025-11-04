@@ -1,0 +1,94 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 1f7807d5f160e0f23587b53b4ac276f3
+      size: 393
+    outs:
+    - path: data/raw/test.csv
+      hash: md5
+      md5: 7443713d68c4d3c19499b7eaba1c672d
+      size: 508
+    - path: data/raw/train.csv
+      hash: md5
+      md5: e3979e36262893c4bc47f559364f695e
+      size: 1866
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/raw/test.csv
+      hash: md5
+      md5: 7443713d68c4d3c19499b7eaba1c672d
+      size: 508
+    - path: data/raw/train.csv
+      hash: md5
+      md5: e3979e36262893c4bc47f559364f695e
+      size: 1866
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: fc9798006a29270e6709243e6ae069b9
+      size: 1219
+    params:
+      params.yaml:
+        feature_engineering.n_components: 3
+    outs:
+    - path: data/processed/test_processed.csv
+      hash: md5
+      md5: 749046c5e42f184f65e1fd5eb0a90cb9
+      size: 4941
+    - path: data/processed/train_processed.csv
+      hash: md5
+      md5: feac5c3fc2f899992854f855fbe7098a
+      size: 4961
+  train_model:
+    cmd: python src/model_training.py
+    deps:
+    - path: data/processed/train_processed.csv
+      hash: md5
+      md5: feac5c3fc2f899992854f855fbe7098a
+      size: 4961
+    - path: src/model_training.py
+      hash: md5
+      md5: 8be7ff1213d0d644675d9ff526a5a2a9
+      size: 849
+    params:
+      params.yaml:
+        model_training.bootstrap: true
+        model_training.criterion: entropy
+        model_training.max_depth: 20
+        model_training.n_estimators: 50
+    outs:
+    - path: model.pkl
+      hash: md5
+      md5: 83392287306e72e939baf78a674cc3ed
+      size: 177649
+  evaluate_model:
+    cmd: python src/model_evaluation.py
+    deps:
+    - path: data/processed/test_processed.csv
+      hash: md5
+      md5: 749046c5e42f184f65e1fd5eb0a90cb9
+      size: 4941
+    - path: model.pkl
+      hash: md5
+      md5: 83392287306e72e939baf78a674cc3ed
+      size: 177649
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 6baa30536b434c83ffc422fe474b4553
+      size: 1451
+    params:
+      params.yaml:
+        feature_engineering.n_components: 3
+        model_training.bootstrap: true
+        model_training.criterion: entropy
+        model_training.max_depth: 20
+        model_training.n_estimators: 50
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: b5cf6fa5619e61546616c64a33262ebb
+      size: 121

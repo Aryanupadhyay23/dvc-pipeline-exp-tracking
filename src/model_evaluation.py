@@ -1,24 +1,27 @@
 import numpy as np 
 import pandas as pd
 import pickle
-import sklearn
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
-import os
 import yaml
 import json
 from dvclive import Live
 
-# LOad test data
+# Load test data
 test = pd.read_csv('./data/processed/test_processed.csv')
 
 # Separate features and target
 X_test = test.drop(columns=['Placed'])
 y_test = test['Placed']
 
-# Load the trained model
+# Remove rows where target is NaN
+mask = y_test.notna()
+X_test = X_test[mask]
+y_test = y_test[mask]
+
+# Load trained model
 rf = pickle.load(open('model.pkl','rb'))
 
-# Make predictions
+# Predictions
 y_pred = rf.predict(X_test)
 
 # Calculate metrics
@@ -31,7 +34,7 @@ f1 = f1_score(y_test, y_pred)
 with open('params.yaml', 'r') as file:
     params = yaml.safe_load(file)
 
-# Log metrics and parameters using dvclive
+# Log metrics
 with Live(save_dvc_exp=True) as live:
     live.log_metric('accuracy', accuracy)
     live.log_metric('precision', precision)
@@ -42,8 +45,7 @@ with Live(save_dvc_exp=True) as live:
         for key, val in value.items():
             live.log_param(f'{param}_{key}', val)
 
-# Save metrics to a JSON file for compatibility with DVC metrics
-import json
+# Save metrics for DVC
 metrics = {
     'accuracy': accuracy,
     'precision': precision,
